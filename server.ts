@@ -1719,30 +1719,26 @@ async function startServer() {
     });
   });
 
-  if (!IS_PROD) {
+    if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
     });
     app.use(vite.middlewares);
-  } 
+  } else {
+    const distPath = path.resolve(__dirname, 'dist');
 
-} else {
-  const distPath = path.resolve(__dirname, 'dist');
+    const postersPath = path.resolve(__dirname, 'public', 'posters');
+    fs.mkdirSync(postersPath, { recursive: true });
+    app.use('/posters', express.static(postersPath));
 
-  // Serve uploaded movie posters
-  const postersPath = path.resolve(__dirname, 'public', 'posters');
-  fs.mkdirSync(postersPath, { recursive: true });
-  app.use('/posters', express.static(postersPath));
+    app.use(express.static(distPath));
+    app.get('*', (_req: Request, res: Response) => {
+      res.sendFile(path.join(distPath, 'index.html'));
+    });
+  }
 
-  // Serve React frontend
-  app.use(express.static(distPath));
-
-  app.get('*', (_req: Request, res: Response) => {
-    res.sendFile(path.join(distPath, 'index.html'));
-  });
-}
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`DR Bookings server running on http://0.0.0.0:${PORT}`);
   });
