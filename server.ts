@@ -1719,7 +1719,7 @@ async function startServer() {
     });
   });
 
-    if (!IS_PROD) {
+      if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
@@ -1729,6 +1729,7 @@ async function startServer() {
   } else {
     const distPath = path.resolve(__dirname, 'dist');
 
+    // Serve uploaded movie posters
     const postersPath = path.resolve(__dirname, 'public', 'posters');
     fs.mkdirSync(postersPath, { recursive: true });
     app.use('/posters', express.static(postersPath));
